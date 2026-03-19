@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Miller Johnson — Content Relationship Map</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg2: #f7f6f3;
+    --text: #2c2c2a;
+    --text2: #5f5e5a;
+    --text3: #888780;
+    --border: rgba(0,0,0,0.12);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a1a1a;
+      --bg2: #252525;
+      --text: #e0dfd8;
+      --text2: #a8a7a0;
+      --text3: #73726c;
+      --border: rgba(255,255,255,0.12);
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); padding: 32px 24px; max-width: 820px; margin: 0 auto; }
+  h1 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+  .subtitle { font-size: 14px; color: var(--text2); margin-bottom: 20px; }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; font-size: 13px; color: var(--text2); }
+  .controls button { font-family: var(--font); font-size: 12px; padding: 5px 14px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg2); color: var(--text2); cursor: pointer; transition: all .15s; }
+  .controls button:hover { border-color: var(--text3); color: var(--text); }
+  .controls button.active { background: var(--text); color: var(--bg); border-color: transparent; }
+  .svg-wrap { background: var(--bg2); border-radius: 12px; padding: 16px; border: 1px solid var(--border); }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 14px; font-size: 12px; color: var(--text2); align-items: center; }
+  .legend-label { font-weight: 600; color: var(--text); }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-swatch { width: 24px; height: 3px; border-radius: 2px; }
+  .info-panel { margin-top: 20px; padding: 16px; background: var(--bg2); border-radius: 10px; border: 1px solid var(--border); font-size: 13px; line-height: 1.6; color: var(--text2); display: none; }
+  .info-panel h3 { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .info-panel .tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 4px; margin-right: 4px; margin-bottom: 4px; }
+  .info-panel ul { padding-left: 18px; margin-top: 6px; }
+  .info-panel li { margin-bottom: 3px; }
+  .footer { margin-top: 24px; font-size: 11px; color: var(--text3); text-align: center; }
+</style>
+</head>
+<body>
+
+<h1>Content relationship map</h1>
+<p class="subtitle">Miller Johnson website redesign — WordPress post type relationships</p>
+
+<div class="controls">
+  <span style="font-weight:500;color:var(--text)">Click a post type to isolate its relationships</span>
+  <button id="btn-reset" onclick="resetView()">Show all</button>
+</div>
+
+<div class="svg-wrap">
+<svg id="diagram" width="100%" viewBox="0 0 700 480" xmlns="http://www.w3.org/2000/svg" style="cursor:default">
+  <defs>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#7F77DD" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    <marker id="arrow-coral" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#D85A30" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#BA7517" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#1D9E75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    <marker id="arrow-teal-rev" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M8 1L2 5L8 9" fill="none" stroke="#1D9E75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#185FA5" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  </defs>
+  <g id="edges"></g>
+  <g id="nodes"></g>
+</svg>
+</div>
+
+<div class="legend">
+  <span class="legend-label">Arrow = managed on:</span>
+  <div class="legend-item"><div class="legend-swatch" style="background:#7F77DD"></div>People</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:#D85A30"></div>Events</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:#BA7517"></div>Insights</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:#1D9E75"></div>Bidirectional</div>
+  <div class="legend-item"><div class="legend-swatch" style="background:#185FA5"></div>Self-referential</div>
+</div>
+
+<div id="info-panel" class="info-panel"></div>
+
+<div class="footer">Boileau &amp; Co. &middot; Miller Johnson Website Redesign &middot; Content Architecture</div>
+
+<script>
+const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+
+const NODES = [
+  { id:'people', label:'People', sub:'Custom post type', cx:350, cy:60, w:170, h:50,
+    fill:'#EEEDFE', stroke:'#534AB7', textFill:'#3C3489', subFill:'#534AB7',
+    darkFill:'#3C3489', darkStroke:'#AFA9EC', darkText:'#EEEDFE', darkSub:'#CECBF6',
+    info: { manages: ['Practice Areas','Industries','Locations'], managedBy: ['Events','Insights'], note: 'Attorney/staff profiles. The central hub — most other content types reference People.' }
+  },
+  { id:'practice', label:'Practice Areas', sub:'Custom post type', cx:145, cy:220, w:200, h:50,
+    fill:'#E6F1FB', stroke:'#185FA5', textFill:'#0C447C', subFill:'#185FA5',
+    darkFill:'#0C447C', darkStroke:'#85B7EB', darkText:'#E6F1FB', darkSub:'#B5D4F4',
+    info: { manages: ['Industries','Other Practice Areas'], managedBy: ['People','Events','Insights'], note: '65 practice area pages across 10 service area categories. Can reference related practices and has a bidirectional link with Industries.' }
+  },
+  { id:'industries', label:'Industries', sub:'Custom post type', cx:555, cy:220, w:175, h:50,
+    fill:'#E1F5EE', stroke:'#0F6E56', textFill:'#085041', subFill:'#0F6E56',
+    darkFill:'#085041', darkStroke:'#5DCAA5', darkText:'#E1F5EE', darkSub:'#9FE1CB',
+    info: { manages: ['Practice Areas'], managedBy: ['People','Events','Insights'], note: '15 industry pages. Bidirectional relationship with Practice Areas.' }
+  },
+  { id:'events', label:'Events', sub:'Event Espresso CPT', cx:105, cy:400, w:175, h:56,
+    fill:'#FAECE7', stroke:'#993C1D', textFill:'#712B13', subFill:'#993C1D',
+    darkFill:'#712B13', darkStroke:'#F0997B', darkText:'#FAECE7', darkSub:'#F5C4B3',
+    info: { manages: ['People','Practice Areas','Industries','Locations'], managedBy: [], note: 'Managed by Event Espresso plugin. Connections to People, Practices, Industries, and Locations are all set on the event post.' }
+  },
+  { id:'locations', label:'Locations', sub:'Custom post type', cx:340, cy:400, w:170, h:50,
+    fill:'#EAF3DE', stroke:'#3B6D11', textFill:'#27500A', subFill:'#3B6D11',
+    darkFill:'#27500A', darkStroke:'#97C459', darkText:'#EAF3DE', darkSub:'#C0DD97',
+    info: { manages: [], managedBy: ['People','Events'], note: 'Office locations (Grand Rapids, Kalamazoo, Detroit, Chicago). Receives connections — doesn\'t manage any outgoing relationships.' }
+  },
+  { id:'posts', label:'Insights', sub:'Default post type', cx:575, cy:400, w:180, h:56,
+    fill:'#FAEEDA', stroke:'#854F0B', textFill:'#633806', subFill:'#854F0B',
+    darkFill:'#633806', darkStroke:'#FAC775', darkText:'#FAEEDA', darkSub:'#FAC775',
+    info: { manages: ['People','Practice Areas','Industries'], managedBy: [], note: 'News, blogs, and podcasts using default WordPress post type. Connections to People, Practices, and Industries managed on the post.' }
+  },
+];
+
+const EDGES = [
+  { from:'people', to:'practice', color:'#7F77DD', marker:'arrow-purple', group:'people' },
+  { from:'people', to:'industries', color:'#7F77DD', marker:'arrow-purple', group:'people' },
+  { from:'people', to:'locations', color:'#7F77DD', marker:'arrow-purple', group:'people' },
+  { from:'events', to:'people', color:'#D85A30', marker:'arrow-coral', group:'events' },
+  { from:'events', to:'practice', color:'#D85A30', marker:'arrow-coral', group:'events' },
+  { from:'events', to:'industries', color:'#D85A30', marker:'arrow-coral', group:'events' },
+  { from:'events', to:'locations', color:'#D85A30', marker:'arrow-coral', group:'events' },
+  { from:'posts', to:'people', color:'#BA7517', marker:'arrow-amber', group:'posts' },
+  { from:'posts', to:'practice', color:'#BA7517', marker:'arrow-amber', group:'posts' },
+  { from:'posts', to:'industries', color:'#BA7517', marker:'arrow-amber', group:'posts' },
+  { from:'practice', to:'industries', color:'#1D9E75', marker:'arrow-teal', group:'bidi', bidi:true },
+  { from:'practice', to:'practice', color:'#185FA5', marker:'arrow-blue', group:'self', self:true },
+];
+
+const nodeMap = {};
+NODES.forEach(n => nodeMap[n.id] = n);
+
+function getEdge(n, side) {
+  const hw = n.w/2, hh = n.h/2;
+  if (side === 'top') return { x: n.cx, y: n.cy - hh };
+  if (side === 'bottom') return { x: n.cx, y: n.cy + hh };
+  if (side === 'left') return { x: n.cx - hw, y: n.cy };
+  if (side === 'right') return { x: n.cx + hw, y: n.cy };
+}
+
+function route(e) {
+  const from = nodeMap[e.from], to = nodeMap[e.to];
+  const fid = e.from, tid = e.to;
+
+  if (e.self) {
+    const x = from.cx - from.w/2;
+    const y = from.cy;
+    return `M${x} ${y - 12} C${x - 50} ${y - 12}, ${x - 50} ${y + 12}, ${x} ${y + 12}`;
+  }
+  if (fid === 'people' && tid === 'practice') {
+    const s = { x: from.cx - 35, y: from.cy + from.h/2 };
+    const t = { x: to.cx + 25, y: to.cy - to.h/2 };
+    return `M${s.x} ${s.y} C${s.x} ${s.y+55}, ${t.x} ${t.y-55}, ${t.x} ${t.y}`;
+  }
+  if (fid === 'people' && tid === 'industries') {
+    const s = { x: from.cx + 35, y: from.cy + from.h/2 };
+    const t = { x: to.cx - 25, y: to.cy - to.h/2 };
+    return `M${s.x} ${s.y} C${s.x} ${s.y+55}, ${t.x} ${t.y-55}, ${t.x} ${t.y}`;
+  }
+  if (fid === 'people' && tid === 'locations') {
+    const s = { x: from.cx, y: from.cy + from.h/2 };
+    const t = { x: to.cx, y: to.cy - to.h/2 };
+    return `M${s.x} ${s.y} L${s.x} ${t.y}`;
+  }
+  if (fid === 'events' && tid === 'people') {
+    const s = { x: from.cx - 15, y: from.cy - from.h/2 };
+    const t = getEdge(to, 'left');
+    return `M${s.x} ${s.y} L${s.x} ${t.y} L${t.x} ${t.y}`;
+  }
+  if (fid === 'events' && tid === 'practice') {
+    const s = { x: from.cx + 20, y: from.cy - from.h/2 };
+    const t = { x: to.cx - 35, y: to.cy + to.h/2 };
+    return `M${s.x} ${s.y} L${s.x} ${s.y-38} L${t.x} ${s.y-38} L${t.x} ${t.y}`;
+  }
+  if (fid === 'events' && tid === 'industries') {
+    const s = { x: from.cx + 45, y: from.cy - from.h/2 };
+    const t = { x: to.cx, y: to.cy + to.h/2 };
+    return `M${s.x} ${s.y} L${s.x} ${s.y-68} L${t.x} ${s.y-68} L${t.x} ${t.y}`;
+  }
+  if (fid === 'events' && tid === 'locations') {
+    const s = getEdge(from, 'right');
+    const t = getEdge(to, 'left');
+    return `M${s.x} ${s.y} L${t.x} ${t.y}`;
+  }
+  if (fid === 'posts' && tid === 'people') {
+    const s = { x: from.cx + 15, y: from.cy - from.h/2 };
+    const t = getEdge(to, 'right');
+    return `M${s.x} ${s.y} L${s.x} ${t.y} L${t.x} ${t.y}`;
+  }
+  if (fid === 'posts' && tid === 'practice') {
+    const s = { x: from.cx - 45, y: from.cy - from.h/2 };
+    const t = { x: to.cx + 35, y: to.cy + to.h/2 };
+    return `M${s.x} ${s.y} L${s.x} ${s.y-58} L${t.x} ${s.y-58} L${t.x} ${t.y}`;
+  }
+  if (fid === 'posts' && tid === 'industries') {
+    const s = { x: from.cx - 20, y: from.cy - from.h/2 };
+    const t = { x: to.cx + 30, y: to.cy + to.h/2 };
+    return `M${s.x} ${s.y} L${s.x} ${s.y-38} L${t.x} ${s.y-38} L${t.x} ${t.y}`;
+  }
+  if (fid === 'practice' && tid === 'industries') {
+    const s = getEdge(from, 'right');
+    const t = getEdge(to, 'left');
+    return `M${s.x} ${s.y} L${t.x} ${t.y}`;
+  }
+  return '';
+}
+
+function render() {
+  const nodesG = document.getElementById('nodes');
+  const edgesG = document.getElementById('edges');
+  nodesG.innerHTML = '';
+  edgesG.innerHTML = '';
+
+  EDGES.forEach(e => {
+    const d = route(e);
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d', d);
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', e.color);
+    path.setAttribute('stroke-width', '1.5');
+    path.setAttribute('marker-end', `url(#${e.marker})`);
+    if (e.bidi) path.setAttribute('marker-start', 'url(#arrow-teal-rev)');
+    if (e.self) path.setAttribute('marker-start', 'url(#arrow-blue)');
+    path.setAttribute('data-from', e.from);
+    path.setAttribute('data-to', e.to);
+    path.setAttribute('data-group', e.group);
+    path.classList.add('edge');
+    path.style.transition = 'opacity .2s, stroke-width .2s';
+    edgesG.appendChild(path);
+  });
+
+  NODES.forEach(n => {
+    const g = document.createElementNS('http://www.w3.org/2000/svg','g');
+    g.setAttribute('data-id', n.id);
+    g.style.cursor = 'pointer';
+    g.style.transition = 'opacity .2s';
+    g.classList.add('node-group');
+    g.onclick = () => focusNode(n.id);
+
+    const rect = document.createElementNS('http://www.w3.org/2000/svg','rect');
+    rect.setAttribute('x', n.cx - n.w/2);
+    rect.setAttribute('y', n.cy - n.h/2);
+    rect.setAttribute('width', n.w);
+    rect.setAttribute('height', n.h);
+    rect.setAttribute('rx', '10');
+    rect.setAttribute('fill', dark ? n.darkFill : n.fill);
+    rect.setAttribute('stroke', dark ? n.darkStroke : n.stroke);
+    rect.setAttribute('stroke-width', '1');
+    g.appendChild(rect);
+
+    const title = document.createElementNS('http://www.w3.org/2000/svg','text');
+    title.setAttribute('x', n.cx);
+    title.setAttribute('y', n.cy - 6);
+    title.setAttribute('text-anchor', 'middle');
+    title.setAttribute('dominant-baseline', 'central');
+    title.setAttribute('font-family', '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif');
+    title.setAttribute('font-size', '14px');
+    title.setAttribute('font-weight', '600');
+    title.setAttribute('fill', dark ? n.darkText : n.textFill);
+    title.textContent = n.label;
+    g.appendChild(title);
+
+    const sub = document.createElementNS('http://www.w3.org/2000/svg','text');
+    sub.setAttribute('x', n.cx);
+    sub.setAttribute('y', n.cy + 12);
+    sub.setAttribute('text-anchor', 'middle');
+    sub.setAttribute('dominant-baseline', 'central');
+    sub.setAttribute('font-family', '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif');
+    sub.setAttribute('font-size', '11px');
+    sub.setAttribute('fill', dark ? n.darkSub : n.subFill);
+    sub.setAttribute('opacity', '0.75');
+    sub.textContent = n.sub;
+    g.appendChild(sub);
+
+    nodesG.appendChild(g);
+  });
+}
+
+let activeNode = null;
+
+function focusNode(id) {
+  if (activeNode === id) { resetView(); return; }
+  activeNode = id;
+  document.getElementById('btn-reset').classList.add('active');
+
+  document.querySelectorAll('.node-group').forEach(g => {
+    const nid = g.getAttribute('data-id');
+    const connected = EDGES.some(e => {
+      if (e.self && e.from === id && nid === id) return true;
+      return (e.from === id && e.to === nid) || (e.to === id && e.from === nid);
+    }) || nid === id;
+    g.style.opacity = connected ? '1' : '0.12';
+  });
+
+  document.querySelectorAll('.edge').forEach(p => {
+    const from = p.getAttribute('data-from');
+    const to = p.getAttribute('data-to');
+    const related = from === id || to === id;
+    p.style.opacity = related ? '1' : '0.06';
+    p.setAttribute('stroke-width', related ? '2.5' : '1');
+  });
+
+  const node = nodeMap[id];
+  const panel = document.getElementById('info-panel');
+  if (node.info) {
+    let html = `<h3>${node.label}</h3>`;
+    html += `<p>${node.info.note}</p>`;
+    if (node.info.manages.length) {
+      html += `<ul style="margin-top:8px"><strong>Manages connections to:</strong>`;
+      node.info.manages.forEach(m => html += `<li>${m}</li>`);
+      html += `</ul>`;
+    }
+    if (node.info.managedBy.length) {
+      html += `<ul style="margin-top:6px"><strong>Receives connections from:</strong>`;
+      node.info.managedBy.forEach(m => html += `<li>${m}</li>`);
+      html += `</ul>`;
+    }
+    panel.innerHTML = html;
+    panel.style.display = 'block';
+  }
+}
+
+function resetView() {
+  activeNode = null;
+  document.getElementById('btn-reset').classList.remove('active');
+  document.querySelectorAll('.node-group').forEach(g => g.style.opacity = '1');
+  document.querySelectorAll('.edge').forEach(p => { p.style.opacity = '1'; p.setAttribute('stroke-width', '1.5'); });
+  document.getElementById('info-panel').style.display = 'none';
+}
+
+render();
+</script>
+</body>
+</html>
